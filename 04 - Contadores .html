@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+
+  <!-- Cargar React y ReactDOM desde CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+
+    <!-- Cargar Babel para interpretar JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="02.css">
+
+</head>
+<body>
+    
+
+    <!-- Tu código React -->
+    <div id="root"></div>
+
+    <script type="text/babel">
+     
+
+        const { useState } = React;
+
+        function MyApp() {
+          return (
+            <div  >
+              <h1>Contadores que se actualizan separadamente</h1>
+                <div class="button">
+                  <MyButton/>
+                  <MyButton/>
+                </div>
+            </div>
+          );
+        }
+
+        function MyButton() {
+          const [count, setCount] = useState(0);
+
+          function handleClick() {
+            setCount(count + 1);
+          }
+
+          return (
+            <button onClick={handleClick}>
+              Hiciste clic {count} veces
+            </button>
+          );
+        }
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<MyApp />);
+    </script>
+
+</body>
+</html>

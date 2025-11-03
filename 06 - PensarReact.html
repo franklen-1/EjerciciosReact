@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+
+  <!-- Cargar React y ReactDOM desde CDN -->
+    <script src="https://unpkg.com/react@18/umd/react.development.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js" crossorigin></script>
+
+    <!-- Cargar Babel para interpretar JSX -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+
+</head>
+<body>
+    
+
+    <!-- Tu código React -->
+    <div id="root"></div>
+
+    <script type="text/babel">
+     
+
+        const { useState } = React;
+
+        function FilterableProductTable({ products }) {
+        const [filterText, setFilterText] = useState('');
+        const [inStockOnly, setInStockOnly] = useState(false);
+
+        return (
+            <div>
+            <SearchBar 
+                filterText={filterText} 
+                inStockOnly={inStockOnly} 
+                onFilterTextChange={setFilterText} 
+                onInStockOnlyChange={setInStockOnly} />
+            <ProductTable 
+                products={products} 
+                filterText={filterText}
+                inStockOnly={inStockOnly} />
+            </div>
+        );
+        }
+
+        function ProductCategoryRow({ category }) {
+        return (
+            <tr>
+            <th colSpan="2">
+                {category}
+            </th>
+            </tr>
+        );
+        }
+
+        function ProductRow({ product }) {
+        const name = product.stocked ? product.name :
+            <span style={{ color: 'red' }}>
+            {product.name}
+            </span>;
+
+        return (
+            <tr>
+            <td>{name}</td>
+            <td>{product.price}</td>
+            </tr>
+        );
+        }
+
+        function ProductTable({ products, filterText, inStockOnly }) {
+        const rows = [];
+        let lastCategory = null;
+
+        products.forEach((product) => {
+            if (
+            product.name.toLowerCase().indexOf(
+                filterText.toLowerCase()
+            ) === -1
+            ) {
+            return;
+            }
+            if (inStockOnly && !product.stocked) {
+            return;
+            }
+            if (product.category !== lastCategory) {
+            rows.push(
+                <ProductCategoryRow
+                category={product.category}
+                key={product.category} />
+            );
+            }
+            rows.push(
+            <ProductRow
+                product={product}
+                key={product.name} />
+            );
+            lastCategory = product.category;
+        });
+
+        return (
+            <table>
+            <thead>
+                <tr>
+                <th>Nombre</th>
+                <th>Precio</th>
+                </tr>
+            </thead>
+            <tbody>{rows}</tbody>
+            </table>
+        );
+        }
+
+        function SearchBar({
+        filterText,
+        inStockOnly,
+        onFilterTextChange,
+        onInStockOnlyChange
+        }) {
+        return (
+            <form>
+            <input 
+                type="text" 
+                value={filterText} placeholder="Buscar..." 
+                onChange={(e) => onFilterTextChange(e.target.value)} />
+            <label>
+                <input 
+                type="checkbox" 
+                checked={inStockOnly} 
+                onChange={(e) => onInStockOnlyChange(e.target.checked)} />
+                {' '}
+                Mostrar solo productos en stock
+            </label>
+            </form>
+        );
+        }
+
+        const PRODUCTS = [
+        {category: "Frutas", price: "$1", stocked: true, name: "Manzana"},
+        {category: "Frutas", price: "$1", stocked: true, name: "Fruta del dragón"},
+        {category: "Frutas", price: "$2", stocked: false, name: "Maracuyá"},
+        {category: "Verduras", price: "$2", stocked: true, name: "Espinaca"},
+        {category: "Verduras", price: "$4", stocked: false, name: "Calabaza"},
+        {category: "Verduras", price: "$1", stocked: true, name: "Guisantes"}
+        ];
+
+        function App() {
+        return <FilterableProductTable products={PRODUCTS} />;
+        }
+
+
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<App />);
+    </script>
+
+</body>
+</html>
